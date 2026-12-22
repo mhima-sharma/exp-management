@@ -1,6 +1,7 @@
 import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { q } from './db.js';
+import { otpEmail } from './emailTemplate.js';
 
 const TTL_MIN = 10, MAX_ATTEMPTS = 5, RESEND_COOLDOWN_SEC = 60;
 const hash = (email, purpose, code) =>
@@ -20,22 +21,22 @@ function parseFrom(v) {
 }
 
 // Hosts like Render's free plan block SMTP ports; these two send over HTTPS (port 443) instead.
-async function sendViaBrevo(to, subject, text) {
+async function sendViaBrevo(to, { subject, text, html }) {
   const from = parseFrom(process.env.MAIL_FROM);
   const r = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ sender: from, to: [{ email: to }], subject, textContent: text }),
+    body: JSON.stringify({ sender: from, to: [{ email: to }], subject, textContent: text, htmlContent: html }),
     signal: AbortSignal.timeout(15000),
   });
   if (!r.ok) throw new Error('Brevo API ' + r.status + ': ' + (await r.text()).slice(0, 200));
 }
 
-async function sendViaRelay(to, subject, text) {
+async function sendViaRelay(to, { subject, text, html }) {
   const r = await fetch(process.env.MAIL_RELAY_URL, {
     method: 'POST',
     headers: { 'content-type': 'text/plain;charset=utf-8' }, // text/plain avoids a CORS-style preflight on Apps Script
-    body: JSON.stringify({ secret: process.env.MAIL_RELAY_SECRET, to, subject, text }),
+    body: JSON.stringify({ secret: process.env.MAIL_RELAY_SECRET, to, subject, text, html }),
     redirect: 'follow',
     signal: AbortSignal.timeout(20000),
   });
@@ -44,13 +45,11 @@ async function sendViaRelay(to, subject, text) {
 }
 
 async function sendMail(to, code, purpose) {
-  const what = purpose === 'register' ? 'verify your email' : 'log in';
-  const subject = `Your ExpenseHub code: ${code}`;
-  const text = `Use ${code} to ${what}. It expires in ${TTL_MIN} minutes. If you did not request this, ignore this email.`;
-  if (process.env.BREVO_API_KEY) return sendViaBrevo(to, subject, text);
-  if (process.env.MAIL_RELAY_URL) return sendViaRelay(to, subject, text);
+  const mail = otpEmail({ code, purpose, ttlMin: TTL_MIN });
+  if (process.env.BREVO_API_KEY) return sendViaBrevo(to, mail);
+  if (process.env.MAIL_RELAY_URL) return sendViaRelay(to, mail);
   if (!transporter) { console.log(`[DEV] OTP for ${to}: ${code}`); return; } // nothing configured
-  await transporter.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, subject, text });
+  await transporter.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, ...mail });
 }
 
 export async function issueOtp(email, purpose) {
