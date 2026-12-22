@@ -10,16 +10,47 @@ const transporter = process.env.SMTP_HOST ? nodemailer.createTransport({
   host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587),
   secure: process.env.SMTP_PORT === '465',
   auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
 }) : null;
+
+// "Name <a@b.com>" or "a@b.com" -> { name, email }
+function parseFrom(v) {
+  const m = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(v || '');
+  return m ? { name: m[1].trim() || 'ExpenseHub', email: m[2].trim() } : { name: 'ExpenseHub', email: String(v || '').trim() };
+}
+
+// Hosts like Render's free plan block SMTP ports; these two send over HTTPS (port 443) instead.
+async function sendViaBrevo(to, subject, text) {
+  const from = parseFrom(process.env.MAIL_FROM);
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ sender: from, to: [{ email: to }], subject, textContent: text }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!r.ok) throw new Error('Brevo API ' + r.status + ': ' + (await r.text()).slice(0, 200));
+}
+
+async function sendViaRelay(to, subject, text) {
+  const r = await fetch(process.env.MAIL_RELAY_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'text/plain;charset=utf-8' }, // text/plain avoids a CORS-style preflight on Apps Script
+    body: JSON.stringify({ secret: process.env.MAIL_RELAY_SECRET, to, subject, text }),
+    redirect: 'follow',
+    signal: AbortSignal.timeout(20000),
+  });
+  const out = (await r.text()).trim();
+  if (!r.ok || out !== 'ok') throw new Error('Mail relay failed: ' + r.status + ' ' + out.slice(0, 120));
+}
 
 async function sendMail(to, code, purpose) {
   const what = purpose === 'register' ? 'verify your email' : 'log in';
-  if (!transporter) { console.log(`[DEV] OTP for ${to}: ${code}`); return; } // no SMTP configured
-  await transporter.sendMail({
-    from: process.env.MAIL_FROM || process.env.SMTP_USER, to,
-    subject: `Your ExpenseHub code: ${code}`,
-    text: `Use ${code} to ${what}. It expires in ${TTL_MIN} minutes. If you did not request this, ignore this email.`,
-  });
+  const subject = `Your ExpenseHub code: ${code}`;
+  const text = `Use ${code} to ${what}. It expires in ${TTL_MIN} minutes. If you did not request this, ignore this email.`;
+  if (process.env.BREVO_API_KEY) return sendViaBrevo(to, subject, text);
+  if (process.env.MAIL_RELAY_URL) return sendViaRelay(to, subject, text);
+  if (!transporter) { console.log(`[DEV] OTP for ${to}: ${code}`); return; } // nothing configured
+  await transporter.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, subject, text });
 }
 
 export async function issueOtp(email, purpose) {
