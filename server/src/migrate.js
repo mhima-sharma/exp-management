@@ -13,7 +13,7 @@ await conn.query(`USE \`${process.env.DB_NAME}\``);
 await conn.query(fs.readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
 
 // Existing databases: add the new preference columns (CREATE TABLE IF NOT EXISTS does not alter old tables).
-for (const col of ['recurring_reminders', 'monthly_summary', 'sync_status']) {
+for (const col of ['recurring_reminders', 'monthly_summary', 'sync_status', 'daily_reminder']) {
   const [[c]] = await conn.query("SELECT COUNT(*) n FROM information_schema.columns WHERE table_schema=? AND table_name='notification_prefs' AND column_name=?", [process.env.DB_NAME, col]);
   if (!c.n) { await conn.query(`ALTER TABLE notification_prefs ADD COLUMN ${col} TINYINT(1) NOT NULL DEFAULT 1`); console.log('Added column', col); }
 }

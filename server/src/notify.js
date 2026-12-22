@@ -8,8 +8,8 @@ if (pushOn) webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:admin@e
 export const pushEnabled = () => pushOn;
 
 export async function getPrefs(userId) {
-  const [p] = await q('SELECT budget_alerts,push_enabled,recurring_reminders,monthly_summary,sync_status FROM notification_prefs WHERE user_id=?', [userId]);
-  return p || { budget_alerts: 1, push_enabled: 1, recurring_reminders: 1, monthly_summary: 1, sync_status: 1 };
+  const [p] = await q('SELECT budget_alerts,push_enabled,recurring_reminders,monthly_summary,sync_status,daily_reminder FROM notification_prefs WHERE user_id=?', [userId]);
+  return p || { budget_alerts: 1, push_enabled: 1, recurring_reminders: 1, monthly_summary: 1, sync_status: 1, daily_reminder: 1 };
 }
 
 // dedupe_key makes each alert fire once (unique per user); returns false if it already existed.

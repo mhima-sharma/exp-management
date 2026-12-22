@@ -14,11 +14,13 @@ r.post('/read-all', async (req, res) => { await q('UPDATE notifications SET read
 
 r.get('/prefs', async (req, res) => res.json({ ...(await getPrefs(req.userId)), push_available: pushEnabled(), vapid_public_key: process.env.VAPID_PUBLIC_KEY || null }));
 r.put('/prefs', async (req, res) => {
-  const d = z.object({ budget_alerts: z.boolean(), push_enabled: z.boolean(), recurring_reminders: z.boolean(), monthly_summary: z.boolean(), sync_status: z.boolean() }).parse(req.body);
-  await q(`INSERT INTO notification_prefs (user_id,budget_alerts,push_enabled,recurring_reminders,monthly_summary,sync_status) VALUES (?,?,?,?,?,?)
+  const d = z.object({ budget_alerts: z.boolean(), push_enabled: z.boolean(), recurring_reminders: z.boolean(), monthly_summary: z.boolean(), sync_status: z.boolean(), daily_reminder: z.boolean().optional() }).parse(req.body);
+  // Older cached app versions don't send daily_reminder: keep whatever the user had.
+  const daily = d.daily_reminder ?? !!(await getPrefs(req.userId)).daily_reminder;
+  await q(`INSERT INTO notification_prefs (user_id,budget_alerts,push_enabled,recurring_reminders,monthly_summary,sync_status,daily_reminder) VALUES (?,?,?,?,?,?,?)
            ON DUPLICATE KEY UPDATE budget_alerts=VALUES(budget_alerts), push_enabled=VALUES(push_enabled),
-           recurring_reminders=VALUES(recurring_reminders), monthly_summary=VALUES(monthly_summary), sync_status=VALUES(sync_status)`,
-    [req.userId, +d.budget_alerts, +d.push_enabled, +d.recurring_reminders, +d.monthly_summary, +d.sync_status]);
+           recurring_reminders=VALUES(recurring_reminders), monthly_summary=VALUES(monthly_summary), sync_status=VALUES(sync_status), daily_reminder=VALUES(daily_reminder)`,
+    [req.userId, +d.budget_alerts, +d.push_enabled, +d.recurring_reminders, +d.monthly_summary, +d.sync_status, +daily]);
   res.json({ ok: true });
 });
 

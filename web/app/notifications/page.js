@@ -14,7 +14,7 @@ export default function Notifications() {
 
   async function savePrefs(next) {
     const prev = prefs; setPrefs(next);
-    try { await api('/notifications/prefs', { method: 'PUT', body: { budget_alerts: !!next.budget_alerts, push_enabled: !!next.push_enabled, recurring_reminders: next.recurring_reminders !== 0 && next.recurring_reminders !== false, monthly_summary: next.monthly_summary !== 0 && next.monthly_summary !== false, sync_status: next.sync_status !== 0 && next.sync_status !== false } }); toast('Preferences saved'); }
+    try { await api('/notifications/prefs', { method: 'PUT', body: { budget_alerts: !!next.budget_alerts, push_enabled: !!next.push_enabled, recurring_reminders: next.recurring_reminders !== 0 && next.recurring_reminders !== false, monthly_summary: next.monthly_summary !== 0 && next.monthly_summary !== false, sync_status: next.sync_status !== 0 && next.sync_status !== false, daily_reminder: next.daily_reminder !== 0 && next.daily_reminder !== false } }); toast('Preferences saved'); }
     catch (e) { setPrefs(prev); toast(e.message, 'error'); }
   }
 
@@ -37,6 +37,7 @@ export default function Notifications() {
     <div className="space-y-3">
       <PageHeader title="Notifications" />
       <div className="card space-y-2 text-sm">
+        <label className="flex justify-between"><span>Daily reminder at 7 pm (log today&apos;s expenses)</span><input type="checkbox" checked={prefs.daily_reminder !== 0 && prefs.daily_reminder !== false} onChange={(e) => savePrefs({ ...prefs, daily_reminder: e.target.checked })} /></label>
         <label className="flex justify-between"><span>Budget alerts (80% and 100%)</span><input type="checkbox" checked={!!prefs.budget_alerts} onChange={(e) => savePrefs({ ...prefs, budget_alerts: e.target.checked })} /></label>
         <label className="flex justify-between"><span>Recurring reminders (due tomorrow / added)</span><input type="checkbox" checked={prefs.recurring_reminders !== 0 && prefs.recurring_reminders !== false} onChange={(e) => savePrefs({ ...prefs, recurring_reminders: e.target.checked })} /></label>
         <label className="flex justify-between"><span>Monthly summary</span><input type="checkbox" checked={prefs.monthly_summary !== 0 && prefs.monthly_summary !== false} onChange={(e) => savePrefs({ ...prefs, monthly_summary: e.target.checked })} /></label>

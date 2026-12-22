@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { getToken, isDemo } from '@/lib/api';
 import { listPending, syncPending } from '@/lib/offline';
 import { useToast } from '@/components/feedback';
+import '@/lib/install'; // starts capturing the browser's install prompt as early as possible
 import { HomeIcon, ChartIcon, PlusIcon, TargetIcon, UserIcon } from '@/components/Icons';
 
 const tabs = [['/', HomeIcon, 'Home'], ['/stats', ChartIcon, 'Stats'], ['/add', PlusIcon, 'Add'], ['/budget', TargetIcon, 'Budget'], ['/profile', UserIcon, 'Profile']];

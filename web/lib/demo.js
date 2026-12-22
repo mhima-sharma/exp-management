@@ -65,7 +65,7 @@ function seed() {
     budgets: [{ id: uid(), category_id: null, month, amount: '35000.00' }, { id: uid(), category_id: 'e-Food', month, amount: '6000.00' }, { id: uid(), category_id: 'e-Shopping', month, amount: '3000.00' }],
     recurring: [{ id: uid(), type: 'expense', wallet_id: 'w-bank', category_id: 'e-Rent', title: 'House rent', amount: '15000.00', frequency: 'monthly', next_run_date: nextDate(today().slice(0, 8) + '03', 'monthly') > today() ? nextDate(today().slice(0, 8) + '03', 'monthly') : today(), active: 1 }],
     notifs: [{ id: uid(), type: 'budget', title: 'Welcome to demo mode', body: 'This is sample data stored only in your browser. Add expenses to trigger budget alerts.', read_at: null, created_at: new Date().toISOString().slice(0, 19).replace('T', ' '), dedupe_key: 'welcome' }, ...extraNotifs],
-    prefs: { budget_alerts: 1, push_enabled: 1, recurring_reminders: 1, monthly_summary: 1, sync_status: 1 },
+    prefs: { budget_alerts: 1, push_enabled: 1, recurring_reminders: 1, monthly_summary: 1, sync_status: 1, daily_reminder: 1 },
   };
 }
 
@@ -175,7 +175,7 @@ export async function demoApi(method, rawPath, body = {}) {
   }
   else if (path === '/notifications' && method === 'GET') out = { unread: db.notifs.filter((n) => !n.read_at).length, items: db.notifs.slice(0, 50) };
   else if (path === '/notifications/read-all') { db.notifs.forEach((n) => (n.read_at ||= 'now')); out = { ok: true }; }
-  else if (path === '/notifications/prefs') { if (method === 'PUT') { db.prefs = { budget_alerts: +!!body.budget_alerts, push_enabled: +!!body.push_enabled, recurring_reminders: +!!body.recurring_reminders, monthly_summary: +!!body.monthly_summary, sync_status: +!!body.sync_status }; out = { ok: true }; } else out = { recurring_reminders: 1, monthly_summary: 1, sync_status: 1, ...db.prefs, push_available: false, vapid_public_key: null }; }
+  else if (path === '/notifications/prefs') { if (method === 'PUT') { db.prefs = { budget_alerts: +!!body.budget_alerts, push_enabled: +!!body.push_enabled, recurring_reminders: +!!body.recurring_reminders, monthly_summary: +!!body.monthly_summary, sync_status: +!!body.sync_status, daily_reminder: body.daily_reminder === undefined ? 1 : +!!body.daily_reminder }; out = { ok: true }; } else out = { recurring_reminders: 1, monthly_summary: 1, sync_status: 1, daily_reminder: 1, ...db.prefs, push_available: false, vapid_public_key: null }; }
   else if (path === '/notifications/subscribe') throw fail('Push is not available in demo mode');
   else if (path === '/categories') {
     if (method === 'POST') {

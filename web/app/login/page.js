@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { api, setToken, startDemo } from '@/lib/api';
 import Field from '@/components/Field';
 import { FormError } from '@/components/feedback';
+import InstallButton from '@/components/InstallButton';
 import { Logo, MailIcon, LockIcon, UserIcon } from '@/components/Icons';
 import { rules } from '@/lib/validate';
 import { useFormErrors } from '@/lib/useForm';
@@ -74,6 +75,7 @@ export default function Login() {
           {mode === 'login' && <button type="button" className="link" onClick={() => switchMode('otp')}>Forgot password? Use email code</button>}
         </div>
       </form>
+      <InstallButton variant="login" />
       {process.env.NEXT_PUBLIC_DEMO === 'true' && (
         <button type="button" onClick={() => { startDemo(); router.replace('/'); }}
           className="mt-4 w-full rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50 py-3 text-sm font-semibold text-violet-800">

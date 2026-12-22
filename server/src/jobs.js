@@ -6,6 +6,10 @@ import { generateAllDue } from './recurring.js';
 // Each one is deduplicated in the notifications table, so running hourly never sends twice.
 const SEND_FROM_HOUR = Number(process.env.REMINDER_HOUR ?? 9);
 
+// One nudge per day, at 7 pm by default (server TZ), caught up until 10 pm if the server was asleep at 7.
+const DAILY_HOUR = Number(process.env.DAILY_REMINDER_HOUR ?? 19);
+const DAILY_UNTIL_HOUR = 22;
+
 const cents = (v) => Math.round(Number(v) * 100);
 export const inr = (c) => '₹' + (c / 100).toLocaleString('en-IN', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -29,6 +33,26 @@ export function summaryMessage({ label, income, expense, top, budgetsTotal = 0, 
   if (top) parts.push(`Top spend: ${top.name} (${inr(top.total)}).`);
   if (budgetsTotal) parts.push(budgetsOver ? `${budgetsOver} of ${budgetsTotal} budgets exceeded.` : `All ${budgetsTotal} budgets on track.`);
   return { title: `Your ${label} summary`, body: parts.join(' ').slice(0, 480) };
+}
+
+export const dailyMessage = () => ({
+  title: "Time to log today's expenses",
+  body: 'Add what you spent today so your budget stays accurate. It only takes a minute.',
+});
+
+// Every user gets at most one reminder a day, and none if they have already logged something today.
+export async function sendDailyExpenseReminders(now = new Date()) {
+  if (now.getHours() < DAILY_HOUR || now.getHours() >= DAILY_UNTIL_HOUR) return 0;
+  const today = ymd(now);
+  const key = `daily:${today}`;
+  const users = await q(`SELECT u.id FROM users u
+    WHERE NOT EXISTS (SELECT 1 FROM transactions t WHERE t.user_id=u.id AND t.deleted_at IS NULL AND t.type<>'transfer' AND t.txn_date=?)
+      AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=u.id AND n.dedupe_key=?)`, [today, key]);
+  let sent = 0;
+  for (const { id } of users) {
+    if (await notifyIf(id, 'daily_reminder', { type: 'daily', ...dailyMessage(), dedupeKey: key })) sent++;
+  }
+  return sent;
 }
 
 // One day before a recurring item posts.
@@ -74,7 +98,7 @@ export async function sendMonthlySummaries(now = new Date()) {
 
 // Runs at start-up and then hourly. One failing job never blocks the others.
 export async function runScheduledJobs() {
-  for (const [name, fn] of [['recurring', generateAllDue], ['reminders', sendRecurringReminders], ['summaries', sendMonthlySummaries]]) {
+  for (const [name, fn] of [['recurring', generateAllDue], ['reminders', sendRecurringReminders], ['summaries', sendMonthlySummaries], ['daily', sendDailyExpenseReminders]]) {
     try { await fn(); } catch (e) { console.error(`${name} job failed:`, e.message); }
   }
 }

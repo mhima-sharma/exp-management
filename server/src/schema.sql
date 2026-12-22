@@ -122,5 +122,6 @@ CREATE TABLE IF NOT EXISTS notification_prefs (
   push_enabled  TINYINT(1) NOT NULL DEFAULT 1,
   recurring_reminders TINYINT(1) NOT NULL DEFAULT 1,
   monthly_summary     TINYINT(1) NOT NULL DEFAULT 1,
-  sync_status         TINYINT(1) NOT NULL DEFAULT 1
+  sync_status         TINYINT(1) NOT NULL DEFAULT 1,
+  daily_reminder      TINYINT(1) NOT NULL DEFAULT 1
 );

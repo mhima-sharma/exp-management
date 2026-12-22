@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { api, setToken, isDemo } from '@/lib/api';
 import { resetDemo } from '@/lib/demo';
 import { PageHeader } from '@/components/ui';
+import InstallButton from '@/components/InstallButton';
 import { FieldError, FormError, ErrorState, useToast } from '@/components/feedback';
 import { rules } from '@/lib/validate';
 import { useFormErrors } from '@/lib/useForm';
@@ -54,6 +55,7 @@ export default function Profile() {
             <span className="flex-1"><span className="block font-semibold">{l}</span><span className="block text-xs text-[var(--muted)]">{s}</span></span>
             <span className="text-[#b7bbd3] text-xl">›</span></Link>))}
       </div>
+      <InstallButton variant="card" />
       {isDemo() && <button className="w-full rounded-2xl border border-[var(--line)] bg-white py-3 text-sm font-semibold" onClick={() => { if (confirm('Reset all demo data?')) { resetDemo(); location.reload(); } }}>Reset demo data</button>}
       <button className="w-full rounded-2xl bg-white border border-rose-200 text-rose-600 py-3 font-semibold" onClick={() => { setToken(null); router.replace('/login'); }}>Log out</button>
       <p className="text-center text-xs text-[#a3a8c4] pt-2">ExpenseHub · © {new Date().getFullYear()} All rights reserved</p>
