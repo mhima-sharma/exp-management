@@ -57,3 +57,17 @@ main > * { animation: rise .25s ease both; }
 
 /* Public landing page is hidden for signed-in users (set by the inline script in layout.js). */
 html[data-auth="1"] .landing-only { display: none; }
+
+/* Public pages opened from inside the app: the app's own bottom nav is used, so hide the website header/footer. */
+.app-only { display: none; }
+html[data-auth="1"] .app-only { display: block; }
+html[data-auth="1"] .site-chrome { display: none; }
+html[data-auth="1"] .site-wrap { min-height: 0; }
+html[data-auth="1"] .site-main { padding: 0 0 1rem; }
+
+/* In-app look for public pages (signed-in): compact type, single column, like the other app screens. */
+html[data-auth="1"] .prose-page { padding: 1.25rem !important; font-size: .9rem; line-height: 1.65; border-radius: 1.25rem; }
+html[data-auth="1"] .prose-page h1, html[data-auth="1"] .page-title { font-size: 1.5rem; line-height: 1.2; }
+html[data-auth="1"] .prose-page h2 { font-size: 1.05rem; }
+html[data-auth="1"] .resource-grid { grid-template-columns: 1fr; }
+html[data-auth="1"] .app-only { display: flex; }

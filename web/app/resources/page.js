@@ -15,9 +15,9 @@ export default function Resources() {
   return (
     <SiteLayout>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <h1 className="text-3xl font-extrabold tracking-tight">Resources</h1>
+      <h1 className="page-title text-3xl font-extrabold tracking-tight">Resources</h1>
       <p className="text-[var(--muted)] mt-2 max-w-2xl">Plain-language guides to help you understand your spending and make a plan for your money. They are educational only. See our <Link href="/disclaimer" className="underline">disclaimer</Link>.</p>
-      <ul className="grid gap-4 sm:grid-cols-2 mt-6">
+      <ul className="resource-grid grid gap-4 sm:grid-cols-2 mt-6">
         {ARTICLES.map((a) => (
           <li key={a.slug}>
             <Link href={`/resources/${a.slug}`} className="card block h-full hover:border-[var(--brand)] transition-colors">

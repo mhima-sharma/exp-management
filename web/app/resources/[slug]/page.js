@@ -34,7 +34,7 @@ export default async function Article({ params }) {
   return (
     <SiteLayout>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]) }} />
-      <nav aria-label="Breadcrumb" className="text-sm text-[var(--muted)] mb-3"><Link href="/">Home</Link> / <Link href="/resources">Resources</Link></nav>
+      <nav aria-label="Breadcrumb" className="site-chrome text-sm text-[var(--muted)] mb-3"><Link href="/">Home</Link> / <Link href="/resources">Resources</Link></nav>
       <Prose>
         <h1>{a.title}</h1>
         <p className="text-sm text-[var(--muted)]">{a.minutes} min read · Published <time dateTime={a.date}>{new Date(a.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</time></p>
@@ -43,7 +43,7 @@ export default async function Article({ params }) {
       </Prose>
       <section className="mt-8" aria-labelledby="more">
         <h2 id="more" className="font-bold text-lg mb-3">More guides</h2>
-        <ul className="grid gap-3 sm:grid-cols-3">{related.map((r) => <li key={r.slug}><Link href={`/resources/${r.slug}`} className="card block h-full text-sm font-semibold hover:border-[var(--brand)]">{r.title}</Link></li>)}</ul>
+        <ul className="resource-grid grid gap-3 sm:grid-cols-3">{related.map((r) => <li key={r.slug}><Link href={`/resources/${r.slug}`} className="card block h-full text-sm font-semibold hover:border-[var(--brand)]">{r.title}</Link></li>)}</ul>
       </section>
     </SiteLayout>
   );

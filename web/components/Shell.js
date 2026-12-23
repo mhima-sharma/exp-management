@@ -22,7 +22,7 @@ export default function Shell({ children }) {
   const [hasToken, setHasToken] = useState(false);
   const publicPage = isPublicPath(path);
   // The home page is a public landing page until you are signed in.
-  const bare = publicPage || (path === '/' && !hasToken);
+  const bare = (publicPage || path === '/') && !hasToken; // signed-in users keep the app chrome (bottom nav) on public pages too
   useEffect(() => { const t = !!getToken(); setHasToken(t); document.documentElement.dataset.auth = t ? '1' : '0'; }, [path]);
 
   useEffect(() => {
@@ -54,10 +54,10 @@ export default function Shell({ children }) {
           {!online ? 'Offline — changes will sync later. ' : ''}{pending > 0 && `${pending} pending sync`}
         </div>
       )}
-      <main className="px-4 pt-5 space-y-0">{children}</main>
+      {publicPage ? <div className="px-4 pt-5">{children}</div> : <main className="px-4 pt-5 space-y-0">{children}</main>}
       <nav className="fixed bottom-3 inset-x-3 max-w-md mx-auto bg-white/90 backdrop-blur border border-[var(--line)] rounded-3xl shadow-[0_12px_30px_-10px_rgba(21,24,51,.25)] flex justify-around items-end px-2 pt-2 pb-1.5">
         {tabs.map(([href, Icon, label]) => {
-          const active = path === href;
+          const active = path === href || (href === '/profile' && publicPage);
           return href === '/add' ? (
             <Link key={href} href={href} aria-label="Add transaction" className="-mt-7 flex flex-col items-center text-[11px] font-medium text-[var(--brand)]">
               <span className="w-14 h-14 rounded-full grid place-items-center text-white bg-gradient-to-br from-[#5b4cf0] to-[#8b5cf6] shadow-lg shadow-indigo-400/50 ring-4 ring-white"><Icon size={26} /></span>
