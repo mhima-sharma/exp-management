@@ -18,6 +18,15 @@ body {
   width:100%; border:1.5px solid var(--line); border-radius:.9rem; padding:.8rem 1rem; background:#fff; font-size:.95rem;
   transition: border-color .15s, box-shadow .15s; outline: none;
 }
+/* Mobile browsers (esp. iOS Safari) render an empty date input as a blank, collapsed box: give it a height, a colour and a hint. */
+input.input[type="date"] { min-height: 2.9rem; display: block; text-align: left; color: var(--ink); -webkit-appearance: none; appearance: none; }
+input.input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
+@media (pointer: coarse) {
+  input.input[type="date"][value=""] { position: relative; color: transparent; }
+  input.input[type="date"][value=""]::before { content: attr(aria-label); position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #a3a8c4; font-size: .95rem; pointer-events: none; }
+  input.input[type="date"][value=""]:focus { color: var(--ink); }
+  input.input[type="date"][value=""]:focus::before { content: ''; }
+}
 .input::placeholder { color:#a3a8c4; }
 .input:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(91,76,240,.14); }
 .input:disabled { background:#f3f4fb; color:var(--muted); }
