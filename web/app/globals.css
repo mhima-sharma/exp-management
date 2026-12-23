@@ -71,3 +71,7 @@ html[data-auth="1"] .prose-page h1, html[data-auth="1"] .page-title { font-size:
 html[data-auth="1"] .prose-page h2 { font-size: 1.05rem; }
 html[data-auth="1"] .resource-grid { grid-template-columns: 1fr; }
 html[data-auth="1"] .app-only { display: flex; }
+
+/* Back bar on in-app public pages: pinned to the top of the screen while content scrolls underneath. */
+html[data-auth="1"] .app-back { position: fixed; top: 0; left: 0; right: 0; max-width: 28rem; margin: 0 auto; z-index: 30; padding: .75rem 1rem; background: rgba(238,240,251,.92); backdrop-filter: blur(8px); }
+html[data-auth="1"] .app-back-spacer { display: block; height: 3.5rem; margin-top: -1.25rem; }

@@ -10,7 +10,8 @@ const LEGAL = [['/privacy-policy', 'Privacy Policy'], ['/terms', 'Terms of Servi
 export default function SiteLayout({ children }) {
   return (
     <div className="site-wrap min-h-screen flex flex-col">
-      <Link href="/profile" className="app-only sticky top-0 z-30 -mx-4 -mt-5 px-4 pt-4 pb-3 mb-3 items-center gap-3 font-semibold bg-[#eef0fb]/90 backdrop-blur" aria-label="Back to profile"><span className="w-10 h-10 grid place-items-center rounded-2xl bg-white border border-[var(--line)] shadow-sm text-xl text-[var(--brand)]">‹</span><span className="text-sm text-[var(--muted)]">Profile · About &amp; legal</span></Link>
+      <div className="app-only app-back-spacer" aria-hidden="true" />
+      <Link href="/profile" className="app-only app-back items-center gap-3 font-semibold" aria-label="Back to profile"><span className="w-10 h-10 grid place-items-center rounded-2xl bg-white border border-[var(--line)] shadow-sm text-xl text-[var(--brand)]">‹</span><span className="text-sm text-[var(--muted)]">Profile · About &amp; legal</span></Link>
       <header className="site-chrome border-b border-[var(--line)] bg-white/90 backdrop-blur sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link href="/" className="mr-auto flex items-center gap-2 font-extrabold tracking-tight"><Logo size={30} />{SITE_NAME}</Link>
