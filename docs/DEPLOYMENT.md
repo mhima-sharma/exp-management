@@ -313,3 +313,21 @@ Do these on the live site, ideally on a real phone.
 5. Set `CORS_ORIGIN` to the frontend URL → redeploy backend.
 6. Run the smoke test (§8).
 7. Share the link; install on a phone.
+
+---
+
+## Public pages, SEO and ads
+
+The home page (for signed-out visitors), `/about`, `/contact`, `/privacy-policy`, `/terms`, `/disclaimer`, `/resources` and `/resources/<slug>` are public and indexable. Signed-in app screens send `X-Robots-Tag: noindex`.
+
+Set these on the **frontend** host and redeploy:
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Your real public URL with no trailing slash (used for canonical links, sitemap, robots). |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | A real mailbox you read. Shown on the Contact and Privacy pages. |
+| `NEXT_PUBLIC_GSC_VERIFICATION` | Optional: the content value of Google Search Console's HTML-tag verification. |
+
+Getting indexed: add the site as a property in Google Search Console, verify it, then submit `https://<your-domain>/sitemap.xml`. Use "URL inspection → Request indexing" on the home page and `/resources`.
+
+Before applying for AdSense: add more original articles in `web/lib/articles.js`, review every public page, and make sure the contact email works. After approval, add the ad script and publish `ads.txt` (put it in `web/public/ads.txt`). If you serve visitors in the EEA/UK, add a consent banner (Google-certified CMP).

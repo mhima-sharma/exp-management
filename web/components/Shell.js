@@ -10,15 +10,25 @@ import { HomeIcon, ChartIcon, PlusIcon, TargetIcon, UserIcon } from '@/component
 
 const tabs = [['/', HomeIcon, 'Home'], ['/stats', ChartIcon, 'Stats'], ['/add', PlusIcon, 'Add'], ['/budget', TargetIcon, 'Budget'], ['/profile', UserIcon, 'Profile']];
 
+// Indexable pages that anyone can open without an account. They bring their own header/footer.
+const PUBLIC = ['/about', '/contact', '/privacy-policy', '/terms', '/disclaimer', '/resources'];
+const isPublicPath = (p) => PUBLIC.some((x) => p === x || p.startsWith(x + '/'));
+
 export default function Shell({ children }) {
   const path = usePathname(); const router = useRouter();
   const toast = useToast();
   const [demo, setDemo] = useState(false); const [pending, setPending] = useState(0); const [online, setOnline] = useState(true);
   const authPage = path === '/login';
+  const [hasToken, setHasToken] = useState(false);
+  const publicPage = isPublicPath(path);
+  // The home page is a public landing page until you are signed in.
+  const bare = publicPage || (path === '/' && !hasToken);
+  useEffect(() => { const t = !!getToken(); setHasToken(t); document.documentElement.dataset.auth = t ? '1' : '0'; }, [path]);
 
   useEffect(() => {
-    if (!getToken() && !authPage) router.replace('/login');
+    if (!getToken() && !authPage && !publicPage && path !== '/') router.replace('/login');
     navigator.serviceWorker?.register('/sw.js').catch(() => {});
+    if (navigator.onLine && process.env.NEXT_PUBLIC_API_URL) fetch(process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, '') + '/health').catch(() => {}); // wake a sleeping server early
     setDemo(isDemo());
     const refresh = async () => setPending((await listPending()).length);
     const doSync = async () => {
@@ -32,8 +42,9 @@ export default function Shell({ children }) {
     navigator.serviceWorker?.addEventListener('message', doSync);
     addEventListener('txn-queued', refresh);
     return () => { removeEventListener('online', on); removeEventListener('offline', off); removeEventListener('txn-queued', refresh); };
-  }, [authPage, router]);
+  }, [authPage, publicPage, router]);
 
+  if (bare) return <>{children}</>;
   if (authPage) return <main className="min-h-screen max-w-md mx-auto px-5">{children}</main>;
   return (
     <div className="max-w-md mx-auto min-h-screen pb-28">
