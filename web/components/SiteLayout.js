@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
+import OpenAppLink from '@/components/OpenAppLink';
 import { SITE_NAME } from '@/lib/site';
 
 const NAV = [['/about', 'About'], ['/resources', 'Resources'], ['/contact', 'Contact']];
@@ -14,7 +15,7 @@ export default function SiteLayout({ children }) {
           <Link href="/" className="flex items-center gap-2 font-extrabold tracking-tight"><Logo size={30} />{SITE_NAME}</Link>
           <nav aria-label="Main" className="flex items-center gap-4 text-sm font-medium text-[var(--muted)]">
             {NAV.map(([h, l]) => <Link key={h} href={h} className="hover:text-[var(--brand)]">{l}</Link>)}
-            <Link href="/login" className="rounded-xl bg-[var(--brand)] text-white px-3.5 py-1.5 font-semibold">Open app</Link>
+            <OpenAppLink className="rounded-xl bg-[var(--brand)] text-white px-3.5 py-1.5 font-semibold" />
           </nav>
         </div>
       </header>

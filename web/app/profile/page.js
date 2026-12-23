@@ -18,6 +18,8 @@ const MENU = [
   ['/notifications', '🔔', 'Notifications', 'Alerts and preferences', 'bg-rose-50'],
 ];
 
+const INFO = [['/about', 'About us'], ['/resources', 'Resources & guides'], ['/contact', 'Contact us'], ['/privacy-policy', 'Privacy policy'], ['/terms', 'Terms of service'], ['/disclaimer', 'Disclaimer']];
+
 export default function Profile() {
   const router = useRouter(); const toast = useToast();
   const [u, setU] = useState(null); const [loadErr, setLoadErr] = useState(''); const [name, setName] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
@@ -55,6 +57,16 @@ export default function Profile() {
             <span className="flex-1"><span className="block font-semibold">{l}</span><span className="block text-xs text-[var(--muted)]">{s}</span></span>
             <span className="text-[#b7bbd3] text-xl">›</span></Link>))}
       </div>
+      <details className="group card !p-0 overflow-hidden">
+        <summary className="flex items-center gap-3 p-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+          <span className="w-11 h-11 grid place-items-center rounded-2xl text-xl bg-indigo-50">📄</span>
+          <span className="flex-1"><span className="block font-semibold">About & legal</span><span className="block text-xs text-[var(--muted)]">About, contact, policies, guides</span></span>
+          <span className="text-[#b7bbd3] text-xl transition-transform group-open:rotate-90">›</span>
+        </summary>
+        <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
+          {INFO.map(([h, l]) => <Link key={h} href={h} className="flex items-center justify-between px-5 py-3 text-sm font-medium active:bg-gray-50">{l}<span className="text-[#b7bbd3]">›</span></Link>)}
+        </div>
+      </details>
       <InstallButton variant="card" />
       {isDemo() && <button className="w-full rounded-2xl border border-[var(--line)] bg-white py-3 text-sm font-semibold" onClick={() => { if (confirm('Reset all demo data?')) { resetDemo(); location.reload(); } }}>Reset demo data</button>}
       <button className="w-full rounded-2xl bg-white border border-rose-200 text-rose-600 py-3 font-semibold" onClick={() => { setToken(null); router.replace('/login'); }}>Log out</button>
